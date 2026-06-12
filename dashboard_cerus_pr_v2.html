@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Executivo — Carteira PR | Cerus | Jun/2026</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f5f7; color: #1A1A1A; }
+
+/* HEADER */
+.header { background: #1A1A1A; padding: 26px 40px; display: flex; align-items: center; justify-content: space-between; }
+.header h1 { color: #F47920; font-size: 21px; font-weight: 700; letter-spacing: 0.5px; }
+.header p { color: #aaa; font-size: 12px; margin-top: 4px; }
+.header-right { text-align: right; }
+.header-right span { color: #F47920; font-size: 12px; font-weight: 600; }
+.header-right p { color: #777; font-size: 11px; margin-top: 3px; }
+
+/* TABS */
+.tabs { background: #1A1A1A; display: flex; gap: 0; padding: 0 40px; border-top: 1px solid #333; }
+.tab { padding: 12px 22px; font-size: 13px; font-weight: 600; color: #888; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s; letter-spacing: 0.3px; }
+.tab:hover { color: #F47920; }
+.tab.active { color: #F47920; border-bottom-color: #F47920; }
+
+/* PANELS */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* CONTAINER */
+.container { max-width: 1300px; margin: 0 auto; padding: 28px 40px; }
+
+/* ALERT */
+.alert { background: #fff3e0; border-left: 5px solid #F47920; padding: 13px 18px; border-radius: 6px; margin-bottom: 24px; font-size: 13px; color: #7a4000; }
+.alert strong { color: #F47920; }
+.alert-green { background: #e8f5e9; border-left-color: #43a047; color: #1b5e20; }
+.alert-green strong { color: #2e7d32; }
+
+/* KPI GRID */
+.kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 24px; }
+.kpi-card { background: #fff; border-radius: 10px; padding: 18px 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); border-top: 4px solid #eee; }
+.kpi-card.orange { border-top-color: #F47920; }
+.kpi-card.red { border-top-color: #e53935; }
+.kpi-card.green { border-top-color: #43a047; }
+.kpi-card.blue { border-top-color: #1565c0; }
+.kpi-card.purple { border-top-color: #7b1fa2; }
+.kpi-card .label { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.6px; font-weight: 600; margin-bottom: 7px; }
+.kpi-card .value { font-size: 26px; font-weight: 700; color: #1A1A1A; }
+.kpi-card .sub { font-size: 11px; color: #999; margin-top: 4px; }
+.danger { color: #e53935 !important; }
+.success { color: #43a047 !important; }
+.warning { color: #F47920 !important; }
+
+/* SECTION */
+.section-title { font-size: 13px; font-weight: 700; color: #1A1A1A; margin-bottom: 12px; padding-bottom: 7px; border-bottom: 2px solid #F47920; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* TABLE */
+.table-wrap { background: #fff; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); margin-bottom: 24px; overflow: hidden; }
+table { width: 100%; border-collapse: collapse; }
+thead tr { background: #1A1A1A; }
+thead th { color: #F47920; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; padding: 12px 14px; text-align: left; font-weight: 700; }
+tbody tr { border-bottom: 1px solid #f0f0f0; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: #fafafa; }
+tbody td { padding: 11px 14px; font-size: 12.5px; color: #333; }
+.num { font-family: 'Courier New', monospace; font-size: 11px; color: #555; }
+
+/* BADGES */
+.badge { display: inline-block; padding: 3px 9px; border-radius: 10px; font-size: 10.5px; font-weight: 700; }
+.b-red { background: #fde8e8; color: #c62828; }
+.b-orange { background: #fff3e0; color: #e65100; }
+.b-green { background: #e8f5e9; color: #2e7d32; }
+.b-blue { background: #e3f2fd; color: #1565c0; }
+.b-gray { background: #f0f0f0; color: #555; }
+.b-purple { background: #f3e5f5; color: #6a1b9a; }
+
+/* TWO COL */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 24px; }
+.card { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+.card h3 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: #888; margin-bottom: 14px; }
+
+/* PROGRESS */
+.progress-row { margin-bottom: 12px; }
+.progress-label { display: flex; justify-content: space-between; font-size: 12px; color: #444; margin-bottom: 4px; }
+.progress-label span:last-child { font-weight: 700; }
+.progress-bar { height: 7px; background: #eee; border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 4px; }
+.f-orange { background: #F47920; }
+.f-red { background: #e53935; }
+.f-green { background: #43a047; }
+.f-blue { background: #1565c0; }
+
+/* STATUS ITEMS */
+.status-list { list-style: none; }
+.status-list li { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f5f5f5; font-size: 12.5px; align-items: flex-start; }
+.status-list li:last-child { border-bottom: none; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+.d-red { background: #e53935; } .d-orange { background: #F47920; } .d-green { background: #43a047; } .d-blue { background: #1565c0; }
+
+/* DECISAO CARDS */
+.dec-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
+.dec-card { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); border-left: 5px solid #ccc; }
+.dec-card.crit { border-left-color: #e53935; }
+.dec-card.aten { border-left-color: #F47920; }
+.dec-card.pos { border-left-color: #43a047; }
+.dec-card .tipo { font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; font-weight: 700; margin-bottom: 7px; }
+.dec-card.crit .tipo { color: #e53935; } .dec-card.aten .tipo { color: #F47920; } .dec-card.pos .tipo { color: #43a047; }
+.dec-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 7px; }
+.dec-card p { font-size: 12px; color: #666; line-height: 1.6; }
+
+/* CONDO CARD (resumo) */
+.condo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+.condo-card { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); border-top: 4px solid #F47920; }
+.condo-card.green-top { border-top-color: #43a047; }
+.condo-card.red-top { border-top-color: #e53935; }
+.condo-card .condo-name { font-size: 14px; font-weight: 700; color: #1A1A1A; margin-bottom: 3px; }
+.condo-card .condo-escritorio { font-size: 11px; color: #999; margin-bottom: 14px; }
+.condo-stat { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #f5f5f5; font-size: 12px; }
+.condo-stat:last-child { border-bottom: none; }
+.condo-stat .sk { color: #777; }
+.condo-stat .sv { font-weight: 700; color: #1A1A1A; }
+.condo-stat .sv.red { color: #e53935; }
+.condo-stat .sv.green { color: #43a047; }
+.condo-stat .sv.orange { color: #F47920; }
+.condo-verdict { margin-top: 12px; padding: 8px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; text-align: center; }
+.verdict-ok { background: #e8f5e9; color: #2e7d32; }
+.verdict-warn { background: #fff3e0; color: #e65100; }
+.verdict-alert { background: #fde8e8; color: #c62828; }
+
+/* FOOTER */
+.footer { background: #1A1A1A; padding: 16px 40px; display: flex; justify-content: space-between; align-items: center; }
+.footer p { color: #666; font-size: 11px; }
+.footer span { color: #F47920; font-size: 11px; font-weight: 600; }
+
+@media print { body { background: white; } .tabs { display: none; } .panel { display: block !important; } }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div>
+    <h1>CERUS SECURITIZADORA</h1>
+    <p>Dashboard Executivo — Carteira Paraná | Departamento Jurídico | Competência: Junho / 2026</p>
+  </div>
+  <div class="header-right">
+    <span>CONFIDENCIAL — USO INTERNO</span>
+    <p>Escritório: CM Baiak &amp; Advogados | Cerus Negociação &nbsp;|&nbsp; DEJUR</p>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="showTab('geral')">📊 Visão Geral</div>
+  <div class="tab" onclick="showTab('processos')">⚖️ Situação dos Processos</div>
+  <div class="tab" onclick="showTab('resumo')">🏢 Resumo por Condomínio</div>
+</div>
+
+<!-- ===================== ABA 1: VISÃO GERAL ===================== -->
+<div id="tab-geral" class="panel active">
+<div class="container">
+
+  <div class="alert">
+    <strong>⚠️ Ponto crítico:</strong> 55 unidades do Porto Belvedere com débitos acima de 180 dias estão em processo de ajuizamento (matrículas em protocolo/distribuição). Bosques de Ipê e Flory Ecoville ainda concentram unidades críticas não ajuizadas que demandam ação.
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card orange">
+      <div class="label">Débito Total Crítico</div>
+      <div class="value warning">R$ 1,02 M</div>
+      <div class="sub">141 unidades em criticidade</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="label">Não Ajuizadas (+180d)</div>
+      <div class="value danger">28</div>
+      <div class="sub">Bosques 14 + Flory 14 (excl. Porto)</div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="label">Porto Belvedere — em ajuizamento</div>
+      <div class="value" style="color:#7b1fa2">55</div>
+      <div class="sub">Todas sendo judicializadas</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="label">Processos Ativos</div>
+      <div class="value">76</div>
+      <div class="sub">+ 55 Porto Belvedere em protocolo</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="label">Encerrados c/ Êxito</div>
+      <div class="value success">12+</div>
+      <div class="sub">Acordos homologados e quitações</div>
+    </div>
+  </div>
+
+  <!-- TABELA GERAL -->
+  <div class="section-title">Visão Executiva por Condomínio</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Condomínio</th>
+          <th>Escritório</th>
+          <th>Unid. Críticas</th>
+          <th>Ajuizadas</th>
+          <th>Em Ajuizamento</th>
+          <th>Não Ajuizadas</th>
+          <th>Processos Ativos</th>
+          <th>Débito Crítico</th>
+          <th>Máx. Dias</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Matsuo Honjo</strong></td>
+          <td>CM Baiak</td>
+          <td>3</td>
+          <td>0</td>
+          <td>—</td>
+          <td><span class="badge b-orange">3</span></td>
+          <td>—</td>
+          <td>R$ 5.743</td>
+          <td>581d</td>
+          <td><span class="badge b-gray">Pausa jurídica</span></td>
+        </tr>
+        <tr>
+          <td><strong>Bosques de Ipê</strong></td>
+          <td>CM Baiak</td>
+          <td>17</td>
+          <td><span class="badge b-blue">3</span></td>
+          <td>—</td>
+          <td><span class="badge b-red">14</span></td>
+          <td>3</td>
+          <td>R$ 100.647</td>
+          <td>611d</td>
+          <td><span class="badge b-orange">Ajuizamento pendente</span></td>
+        </tr>
+        <tr>
+          <td><strong>Flory Ecoville</strong></td>
+          <td>CM Baiak</td>
+          <td>38</td>
+          <td><span class="badge b-blue">24</span></td>
+          <td>—</td>
+          <td><span class="badge b-red">14</span></td>
+          <td>10</td>
+          <td>R$ 415.322</td>
+          <td>637d</td>
+          <td><span class="badge b-orange">Leilões em curso / 14 s/ processo</span></td>
+        </tr>
+        <tr style="background:#fdf6ff;">
+          <td><strong>Porto Belvedere</strong></td>
+          <td>CM Baiak</td>
+          <td>51+</td>
+          <td><span class="badge b-blue">14</span></td>
+          <td><span class="badge b-purple">55 em protocolo</span></td>
+          <td><span class="badge b-green">0</span></td>
+          <td>3 + 55 prot.</td>
+          <td>R$ 200.904</td>
+          <td>581d</td>
+          <td><span class="badge b-green">Todas sendo ajuizadas ✓</span></td>
+        </tr>
+        <tr>
+          <td><strong>Trancoso</strong></td>
+          <td>Cerus Negociação</td>
+          <td>32</td>
+          <td><span class="badge b-green">32</span></td>
+          <td>—</td>
+          <td><span class="badge b-green">0</span></td>
+          <td>60</td>
+          <td>R$ 301.328</td>
+          <td>977d</td>
+          <td><span class="badge b-green">Robusto / Acordos + Leilões</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- DOIS PAINÉIS -->
+  <div class="two-col">
+    <div class="card">
+      <h3>📊 Distribuição do Débito Crítico</h3>
+      <div class="progress-row">
+        <div class="progress-label"><span>Flory Ecoville</span><span class="danger">R$ 415.322 — 40,6%</span></div>
+        <div class="progress-bar"><div class="progress-fill f-red" style="width:40.6%"></div></div>
+      </div>
+      <div class="progress-row">
+        <div class="progress-label"><span>Trancoso</span><span>R$ 301.328 — 29,4%</span></div>
+        <div class="progress-bar"><div class="progress-fill f-orange" style="width:29.4%"></div></div>
+      </div>
+      <div class="progress-row">
+        <div class="progress-label"><span>Porto Belvedere</span><span>R$ 200.904 — 19,6%</span></div>
+        <div class="progress-bar"><div class="progress-fill f-blue" style="width:19.6%"></div></div>
+      </div>
+      <div class="progress-row">
+        <div class="progress-label"><span>Bosques de Ipê</span><span>R$ 100.647 — 9,8%</span></div>
+        <div class="progress-bar"><div class="progress-fill f-blue" style="width:9.8%"></div></div>
+      </div>
+      <div class="progress-row">
+        <div class="progress-label"><span>Matsuo Honjo</span><span>R$ 5.743 — 0,6%</span></div>
+        <div class="progress-bar"><div class="progress-fill f-green" style="width:0.6%"></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>🚨 Pontos de Atenção</h3>
+      <ul class="status-list">
+        <li><span class="dot d-red"></span><span><strong>Flory Ecoville — devedor corporativo:</strong> Gama Lar Investimentos concentra a maior parte das execuções. Embargos de terceiro em apenso (proc. 0002620) podem travar leilão.</span></li>
+        <li><span class="dot d-green"></span><span><strong>Porto Belvedere — todas as unidades sendo ajuizadas:</strong> 14 com processo distribuído; 55 com matrículas em protocolo. Monitorar distribuição das restantes.</span></li>
+        <li><span class="dot d-orange"></span><span><strong>Bosques de Ipê — 14 unidades críticas sem processo:</strong> Retomada de matrículas necessária. Prazo médio de inadimplência já supera 500 dias.</span></li>
+        <li><span class="dot d-orange"></span><span><strong>Trancoso — acordos descumpridos:</strong> Unidades 101 BL05 e 203 BL07. Prosseguimento da execução já requerido.</span></li>
+        <li><span class="dot d-blue"></span><span><strong>Pausa de matrículas CM Baiak:</strong> Impacta ajuizamento novo de Bosques de Ipê e Flory Ecoville. Definição de cronograma urgente.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- PRÓXIMOS PASSOS -->
+  <div class="section-title">Próximos Passos — DEJUR</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Ação</th><th>Responsável</th><th>Prazo</th><th>Prioridade</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Monitorar distribuição das 55 ações do Porto Belvedere (protocolo)</td><td>Jéssica Girão</td><td>Semanal</td><td><span class="badge b-red">Crítica</span></td></tr>
+        <tr><td>2</td><td>Requerer prosseguimento das execuções com acordos descumpridos — Trancoso</td><td>Cerus Negociação</td><td>Imediato</td><td><span class="badge b-red">Crítica</span></td></tr>
+        <tr><td>3</td><td>Retomada de matrículas CM Baiak — Bosques de Ipê (14 unidades) e Flory (14 unidades)</td><td>CM Baiak / DEJUR</td><td>14 dias</td><td><span class="badge b-orange">Alta</span></td></tr>
+        <tr><td>4</td><td>Acompanhar embargos de terceiro — Flory proc. 0002620-03.2019</td><td>CM Baiak / DEJUR</td><td>14 dias</td><td><span class="badge b-orange">Alta</span></td></tr>
+        <tr><td>5</td><td>Auditoria dos processos extintos por inércia — apurar responsabilidades</td><td>Audisio / Arielly</td><td>30 dias</td><td><span class="badge b-orange">Alta</span></td></tr>
+        <tr><td>6</td><td>Atualizar status das unidades 08-04 e 01-13 (Bosques) e 161 (Porto) na planilha</td><td>CM Baiak</td><td>Esta semana</td><td><span class="badge b-blue">Média</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</div>
+
+<!-- ===================== ABA 2: SITUAÇÃO DOS PROCESSOS ===================== -->
+<div id="tab-processos" class="panel">
+<div class="container">
+
+  <div class="alert alert-green">
+    <strong>✅ Porto Belvedere:</strong> Todas as unidades críticas estão sendo judicializadas — 14 com processo já distribuído (nºs 2026) e 55 com matrículas em protocolo para distribuição.
+  </div>
+
+  <!-- BOSQUES DE IPE -->
+  <div class="section-title">Bosques de Ipê — Processos Judiciais (3 processos)</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Processo</th><th>Unidade(s)</th><th>Situação</th><th>Observação</th></tr></thead>
+      <tbody>
+        <tr><td class="num">0005603-11.2026.8.16.0038</td><td>08-04</td><td><span class="badge b-blue">AJUIZADO 2026</span></td><td>Período Multi + Cerus (09/21 a 04/26)</td></tr>
+        <tr><td class="num">0011107-76.2018.8.16.0038</td><td>01-13</td><td><span class="badge b-gray">PROCESSO ANTIGO</span></td><td>100% Multi — sem período Cerus</td></tr>
+        <tr><td class="num">Não informado</td><td>13-04</td><td><span class="badge b-blue">AJUIZADO</span></td><td>04/24 e 05/24 — Período Cerus</td></tr>
+        <tr style="background:#fff8f8;"><td colspan="4" style="font-size:12px;color:#c62828;padding:10px 14px;"><strong>⚠ 14 unidades ainda NÃO ajuizadas:</strong> 13-13 | 01-04 | 13-02 | 11-02 | 10-13 | 09-03 | 07-02 | 04-02 | 05-03 | 03-11 | 03-14 | 02-14 | 03-01 | 09-12 — Aguardam retomada das matrículas pelo CM Baiak.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- FLORY ECOVILLE -->
+  <div class="section-title">Flory Ecoville — Processos Judiciais (10 processos / 24 unidades ajuizadas)</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Processo</th><th>Unidades Envolvidas</th><th>Fase</th><th>Período / Observação</th></tr></thead>
+      <tbody>
+        <tr><td class="num">0002622-70.2019.8.16.0194</td><td>11-1141, 11-1142, 11-1143, 11-1144, 11-1134</td><td><span class="badge b-orange">AGUARDA AVALIAÇÃO</span></td><td>Período Multi/Cerus até 15/05/2026</td></tr>
+        <tr><td class="num">0007221-49.2019.8.16.0001</td><td>13-1342, 13-1321, 13-1344, 13-1341, 13-1331, 13-1314, 13-1312</td><td><span class="badge b-red">LEILÃO/ARREMATAÇÃO</span></td><td>Período Multi/Cerus — fase de arrematação</td></tr>
+        <tr><td class="num">0023753-98.2019.8.16.0001</td><td>12-1213</td><td><span class="badge b-orange">AGUARDA</span></td><td>Período Multi/Cerus até 10/01/2026</td></tr>
+        <tr><td class="num">0002621-85.2019.8.16.0194</td><td>10-1042, 10-1043, 10-1023</td><td><span class="badge b-orange">PENHORA / AGUARDA AVALIAÇÃO</span></td><td>Período Multi/Cerus até 15/04/2026</td></tr>
+        <tr><td class="num">0034999-96.2016.8.16.0001</td><td>12-1241, 12-1222, 12-1221, 12-1224, 12-1223, 12-1231</td><td><span class="badge b-red">LEILÃO — HASTA REALIZADA</span></td><td>100% Multi — arrematação em curso</td></tr>
+        <tr><td class="num">028342-02.2020.8.16.0001</td><td>08-824</td><td><span class="badge b-orange">AGUARDA</span></td><td>100% Multi</td></tr>
+        <tr><td class="num">0012662-19.2016.8.16.0194</td><td>08-843</td><td><span class="badge b-red">LEILÃO — CARTAS DE ARREMATAÇÃO</span></td><td>100% Multi</td></tr>
+        <tr style="background:#fff8f8;"><td colspan="4" style="font-size:12px;color:#c62828;padding:10px 14px;"><strong>⚠ 14 unidades ainda NÃO ajuizadas:</strong> 13-1333 | 08-832 | 06-643 | 07-733 | 05-524 | 03-321 | 10-1034 | 07-732 | 10-1031 | 04-414 | 02-234 | 06-622 | 06-613 | 04-442 — Aguardam retomada de matrículas.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PORTO BELVEDERE -->
+  <div class="section-title">Porto Belvedere — Processos Judiciais (14 distribuídos + 55 em protocolo)</div>
+  <div class="alert alert-green" style="margin-bottom:14px;">
+    <strong>✅ Status atual:</strong> 14 processos já distribuídos com números de autos. 55 unidades com matrículas protocoladas em fase de distribuição. Nenhuma unidade crítica sem ação judicial.
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Processo</th><th>Unidade</th><th>Fase</th><th>Período</th></tr></thead>
+      <tbody>
+        <tr><td class="num">0020358-97.2026.8.16.0019</td><td>285</td><td><span class="badge b-blue">AGUARDA CITAÇÃO</span></td><td>100% Cerus</td></tr>
+        <tr><td class="num">0020361-52.2026.8.16.0019</td><td>446</td><td><span class="badge b-blue">AGUARDA CITAÇÃO</span></td><td>100% Cerus</td></tr>
+        <tr><td class="num">0017178-73.2026.8.16.0019</td><td>044</td><td><span class="badge b-blue">AGUARDA CITAÇÃO</span></td><td>100% Cerus</td></tr>
+        <tr><td class="num">0019037-27.2026.8.16.0019</td><td>367</td><td><span class="badge b-blue">AGUARDA CITAÇÃO</span></td><td>100% Multi</td></tr>
+        <tr><td class="num">0020353-75.2026.8.16.0019</td><td>286 / 086</td><td><span class="badge b-blue">AGUARDA CITAÇÃO</span></td><td>100% Cerus</td></tr>
+        <tr><td class="num">0017170-96.2026.8.16.0019</td><td>164</td><td><span class="badge b-blue">AGUARDA CITAÇÃO</span></td><td>Cerus</td></tr>
+        <tr><td class="num">0020363-22.2026.8.16.0019</td><td>196</td><td><span class="badge b-blue">AGUARDA CITAÇÃO</span></td><td>Cerus</td></tr>
+        <tr><td class="num">0017180-43.2026.8.16.0019</td><td>317</td><td><span class="badge b-blue">AGUARDA CITAÇÃO</span></td><td>Multi</td></tr>
+        <tr><td class="num">0020357-15.2026.8.16.0019</td><td>140</td><td><span class="badge b-blue">AGUARDA CITAÇÃO</span></td><td>Cerus</td></tr>
+        <tr><td class="num">0020365-89.2026.8.16.0019</td><td>315</td><td><span class="badge b-blue">AGUARDA CITAÇÃO</span></td><td>Cerus</td></tr>
+        <tr><td class="num">0017175-21.2026.8.16.0019</td><td>168</td><td><span class="badge b-blue">AGUARDA CITAÇÃO</span></td><td>100% Cerus</td></tr>
+        <tr><td class="num">0019267-69.2026.8.16.0019</td><td>076</td><td><span class="badge b-blue">AGUARDA CITAÇÃO</span></td><td>Cerus</td></tr>
+        <tr><td class="num">0020647-30.2026.8.16.0019</td><td>120</td><td><span class="badge b-blue">AGUARDA CITAÇÃO</span></td><td>Cerus</td></tr>
+        <tr><td class="num">0027596-41.2024.8.16.0019</td><td>161</td><td><span class="badge b-gray">ACORDO ANTIGO (Multi)</span></td><td>Acordo homologado — reincidência</td></tr>
+        <tr><td class="num">0029639-48.2024.8.16.0019</td><td>335</td><td><span class="badge b-gray">ACORDO ANTIGO (Multi)</span></td><td>Acordo homologado — monitorar</td></tr>
+        <tr style="background:#f0fff4;"><td colspan="4" style="font-size:12px;color:#2e7d32;padding:10px 14px;font-weight:600;">✅ 55 unidades restantes com matrículas em protocolo — distribuição em andamento. Todas cobertas.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TRANCOSO -->
+  <div class="section-title">Trancoso — Processos Judiciais (60 processos cadastrados)</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Fase</th><th>Quantidade</th><th>Situação</th></tr></thead>
+      <tbody>
+        <tr><td>Arquivados com êxito (quitação ou acordo)</td><td><strong>10+</strong></td><td><span class="badge b-green">ENCERRADO</span></td></tr>
+        <tr><td>Em leilão / hasta pública designada</td><td><strong>2</strong></td><td><span class="badge b-red">LEILÃO</span></td></tr>
+        <tr><td>Aguardando citação (distribuídos 2025/2026)</td><td><strong>15+</strong></td><td><span class="badge b-blue">AGUARDA CITAÇÃO</span></td></tr>
+        <tr><td>Em andamento (pesquisas patrimoniais, penhoras)</td><td><strong>20+</strong></td><td><span class="badge b-orange">EM ANDAMENTO</span></td></tr>
+        <tr><td>Acordos descumpridos — execução prosseguida</td><td><strong>2</strong></td><td><span class="badge b-red">⚠ REQUER ATENÇÃO</span></td></tr>
+        <tr><td>Extintos sem recuperação (desistência/inércia)</td><td><strong>2</strong></td><td><span class="badge b-red">⚠ AUDITORIA</span></td></tr>
+        <tr><td>Processos na Justiça Federal (CEF)</td><td><strong>2</strong></td><td><span class="badge b-purple">ATENÇÃO ESPECIAL</span></td></tr>
+        <tr><td>Reincidentes</td><td><strong>2</strong></td><td><span class="badge b-orange">MONITORAR</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</div>
+
+<!-- ===================== ABA 3: RESUMO POR CONDOMÍNIO ===================== -->
+<div id="tab-resumo" class="panel">
+<div class="container">
+
+  <div class="condo-grid">
+
+    <!-- MATSUO HONJO -->
+    <div class="condo-card">
+      <div class="condo-name">Matsuo Honjo</div>
+      <div class="condo-escritorio">CM Baiak &amp; Advogados</div>
+      <div class="condo-stat"><span class="sk">Unidades críticas</span><span class="sv">3</span></div>
+      <div class="condo-stat"><span class="sk">Ajuizadas</span><span class="sv red">0</span></div>
+      <div class="condo-stat"><span class="sk">Não ajuizadas</span><span class="sv red">3</span></div>
+      <div class="condo-stat"><span class="sk">Processos ativos</span><span class="sv">—</span></div>
+      <div class="condo-stat"><span class="sk">Débito crítico</span><span class="sv">R$ 5.743</span></div>
+      <div class="condo-stat"><span class="sk">Máx. inadimplência</span><span class="sv orange">581 dias</span></div>
+      <div class="condo-stat"><span class="sk">Matrículas</span><span class="sv red">Paralisadas</span></div>
+      <div class="condo-verdict verdict-warn">⚠ Pausa jurídica — aguarda definição de cronograma</div>
+    </div>
+
+    <!-- BOSQUES DE IPÊ -->
+    <div class="condo-card red-top">
+      <div class="condo-name">Bosques de Ipê</div>
+      <div class="condo-escritorio">CM Baiak &amp; Advogados</div>
+      <div class="condo-stat"><span class="sk">Unidades críticas</span><span class="sv">17</span></div>
+      <div class="condo-stat"><span class="sk">Ajuizadas</span><span class="sv">3</span></div>
+      <div class="condo-stat"><span class="sk">Não ajuizadas</span><span class="sv red">14</span></div>
+      <div class="condo-stat"><span class="sk">Processos ativos</span><span class="sv">3</span></div>
+      <div class="condo-stat"><span class="sk">Encerrados c/ êxito</span><span class="sv green">2</span></div>
+      <div class="condo-stat"><span class="sk">Débito crítico</span><span class="sv">R$ 100.647</span></div>
+      <div class="condo-stat"><span class="sk">Máx. inadimplência</span><span class="sv red">611 dias</span></div>
+      <div class="condo-stat"><span class="sk">Matrículas</span><span class="sv red">Paralisadas</span></div>
+      <div class="condo-verdict verdict-alert">🔴 14 unidades críticas aguardando ajuizamento</div>
+    </div>
+
+    <!-- FLORY ECOVILLE -->
+    <div class="condo-card red-top">
+      <div class="condo-name">Flory Ecoville</div>
+      <div class="condo-escritorio">CM Baiak &amp; Advogados</div>
+      <div class="condo-stat"><span class="sk">Unidades críticas</span><span class="sv">38</span></div>
+      <div class="condo-stat"><span class="sk">Ajuizadas (c/ processo)</span><span class="sv">24</span></div>
+      <div class="condo-stat"><span class="sk">Não ajuizadas</span><span class="sv red">14</span></div>
+      <div class="condo-stat"><span class="sk">Processos ativos</span><span class="sv">10</span></div>
+      <div class="condo-stat"><span class="sk">Em leilão/arrematação</span><span class="sv orange">4</span></div>
+      <div class="condo-stat"><span class="sk">Encerrados c/ êxito</span><span class="sv green">2</span></div>
+      <div class="condo-stat"><span class="sk">Débito crítico</span><span class="sv">R$ 415.322</span></div>
+      <div class="condo-stat"><span class="sk">Máx. inadimplência</span><span class="sv red">637 dias</span></div>
+      <div class="condo-stat"><span class="sk">Devedor principal</span><span class="sv red">Gama Lar (corporativo)</span></div>
+      <div class="condo-verdict verdict-warn">⚠ Leilões em andamento — 14 unidades ainda sem processo</div>
+    </div>
+
+    <!-- PORTO BELVEDERE -->
+    <div class="condo-card green-top">
+      <div class="condo-name">Porto Belvedere</div>
+      <div class="condo-escritorio">CM Baiak &amp; Advogados</div>
+      <div class="condo-stat"><span class="sk">Unidades críticas</span><span class="sv">51+</span></div>
+      <div class="condo-stat"><span class="sk">Ajuizadas (processo distribuído)</span><span class="sv green">14</span></div>
+      <div class="condo-stat"><span class="sk">Em protocolo (ajuizamento)</span><span class="sv" style="color:#7b1fa2">55</span></div>
+      <div class="condo-stat"><span class="sk">Não ajuizadas</span><span class="sv green">0</span></div>
+      <div class="condo-stat"><span class="sk">Processos ativos</span><span class="sv">3 + 55 prot.</span></div>
+      <div class="condo-stat"><span class="sk">Encerrados c/ êxito</span><span class="sv green">1</span></div>
+      <div class="condo-stat"><span class="sk">Débito crítico</span><span class="sv">R$ 200.904</span></div>
+      <div class="condo-stat"><span class="sk">Máx. inadimplência</span><span class="sv orange">581 dias</span></div>
+      <div class="condo-stat"><span class="sk">Acordos antigos</span><span class="sv orange">2 (monitorar)</span></div>
+      <div class="condo-verdict verdict-ok">✅ Todas as unidades sendo judicializadas</div>
+    </div>
+
+    <!-- TRANCOSO -->
+    <div class="condo-card green-top">
+      <div class="condo-name">Trancoso</div>
+      <div class="condo-escritorio">Cerus Negociação</div>
+      <div class="condo-stat"><span class="sk">Unidades críticas</span><span class="sv">32</span></div>
+      <div class="condo-stat"><span class="sk">Ajuizadas</span><span class="sv green">32</span></div>
+      <div class="condo-stat"><span class="sk">Não ajuizadas</span><span class="sv green">0</span></div>
+      <div class="condo-stat"><span class="sk">Processos ativos</span><span class="sv">60</span></div>
+      <div class="condo-stat"><span class="sk">Em leilão</span><span class="sv orange">2</span></div>
+      <div class="condo-stat"><span class="sk">Acordos descumpridos</span><span class="sv red">2</span></div>
+      <div class="condo-stat"><span class="sk">Reincidentes</span><span class="sv orange">2</span></div>
+      <div class="condo-stat"><span class="sk">Encerrados c/ êxito</span><span class="sv green">10+</span></div>
+      <div class="condo-stat"><span class="sk">Débito crítico</span><span class="sv">R$ 301.328</span></div>
+      <div class="condo-stat"><span class="sk">Máx. inadimplência</span><span class="sv red">977 dias</span></div>
+      <div class="condo-verdict verdict-ok">✅ Carteira mais madura — modelo de referência</div>
+    </div>
+
+    <!-- CONSOLIDADO -->
+    <div class="condo-card" style="border-top-color:#1A1A1A; background:#1A1A1A;">
+      <div class="condo-name" style="color:#F47920;">CONSOLIDADO — PR</div>
+      <div class="condo-escritorio" style="color:#777;">Todos os condomínios</div>
+      <div class="condo-stat" style="border-color:#333;"><span class="sk" style="color:#aaa;">Total unidades críticas</span><span class="sv" style="color:#fff;">141</span></div>
+      <div class="condo-stat" style="border-color:#333;"><span class="sk" style="color:#aaa;">Ajuizadas / em protocolo</span><span class="sv success">113</span></div>
+      <div class="condo-stat" style="border-color:#333;"><span class="sk" style="color:#aaa;">Não ajuizadas (pendentes)</span><span class="sv danger">28</span></div>
+      <div class="condo-stat" style="border-color:#333;"><span class="sk" style="color:#aaa;">Total processos ativos</span><span class="sv" style="color:#fff;">76</span></div>
+      <div class="condo-stat" style="border-color:#333;"><span class="sk" style="color:#aaa;">Em protocolo / distribuição</span><span class="sv" style="color:#F47920;">55</span></div>
+      <div class="condo-stat" style="border-color:#333;"><span class="sk" style="color:#aaa;">Encerrados c/ êxito</span><span class="sv success">12+</span></div>
+      <div class="condo-stat" style="border-color:#333;"><span class="sk" style="color:#aaa;">Débito total crítico</span><span class="sv warning">R$ 1.023.946</span></div>
+      <div class="condo-stat" style="border-color:#333;"><span class="sk" style="color:#aaa;">Escritórios parceiros</span><span class="sv" style="color:#fff;">CM Baiak + Cerus Neg.</span></div>
+      <div class="condo-verdict" style="background:#F47920;color:#fff;margin-top:12px;">Cobertura judicial: 80,1% das unidades críticas</div>
+    </div>
+
+  </div>
+
+</div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <p>Cerus Securitizadora de Créditos S.A. &nbsp;|&nbsp; Departamento Jurídico — DEJUR &nbsp;|&nbsp; Responsável: Audisio Lobo, OAB/CE 45.581</p>
+  <span>Junho / 2026 &nbsp;|&nbsp; USO INTERNO — CONFIDENCIAL</span>
+</div>
+
+<script>
+function showTab(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
